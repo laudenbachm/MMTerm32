@@ -1,0 +1,238 @@
+╔══════════════════════════════════════════════════════════════╗
+║      MMTerm32 Beta v1.05 - NEW FEATURES                      ║
+║      Build Date: 2025-12-27                                  ║
+╚══════════════════════════════════════════════════════════════╝
+
+NEW IN v1.05:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ✓ Console window set to standard 80x25 size
+  ✓ Scrollback buffer increased to 10,000 lines
+  ✓ Configurable console font (default: Consolas)
+
+FEATURE 1: 80x25 WINDOW SIZE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  The console window is now automatically set to the classic
+  BBS terminal size of 80 columns x 25 rows.
+
+  Why 80x25?
+    • Standard BBS/terminal size since the 1980s
+    • Most BBS systems expect this size
+    • Ensures menus and displays render correctly
+    • Matches vintage terminal emulators
+
+  Implementation:
+    • Set in Terminal::Initialize()
+    • Uses SetConsoleWindowInfo()
+    • Fixed size (not resizable during session)
+
+FEATURE 2: 10,000 LINE SCROLLBACK
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Scrollback buffer expanded from 140 to 10,000 lines!
+
+  Benefits:
+    • Review MajorMUD battle logs
+    • Scroll back through conversation history
+    • Find quest information from earlier
+    • Never lose important messages
+
+  How to use:
+    • Use scroll bar on right side of window
+    • Scroll wheel on mouse
+    • PageUp/PageDown keys
+    • All standard Windows console scrolling works
+
+  Technical:
+    • Screen buffer set to 80 x 10,000
+    • Internal scrollback buffer: 10,000 lines
+    • Automatically discards oldest lines when full
+
+FEATURE 3: CONFIGURABLE FONT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  You can now customize the console font!
+
+  Default Font:
+    • Name: Consolas
+    • Size: 16 pixels
+    • Monospace (fixed-width)
+    • Excellent for ANSI/BBS display
+
+  How to Change Font:
+    1. Edit your database.cfg file (e.g., test.cfg)
+    2. Add or modify these lines:
+
+       fontname=Consolas
+       fontsize=16
+
+    3. Save and restart MMTerm32
+
+  Recommended Fonts:
+    • Consolas (default) - Modern, clean monospace
+    • Lucida Console - Classic Windows monospace
+    • Courier New - Traditional typewriter font
+    • Terminal - Classic DOS/OEM font (8x12)
+
+  Font Size Guidelines:
+    • 12 = Small (more text on screen)
+    • 16 = Medium (default, good balance)
+    • 20 = Large (easier to read)
+    • 24 = Extra Large (accessibility)
+
+CONFIGURATION FILE FORMAT:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Example database.cfg file:
+
+  # MMTerm-Win32 Configuration File
+  # Database: test
+
+  hostname=playpenbbs.com
+  port=23
+  sound=1
+  forecolor=7
+  backcolor=0
+  registered=Your Name
+  baud=9600
+  fontname=Consolas
+  fontsize=16
+
+  Font settings are saved automatically when you use
+  the options menu in the future (not implemented yet).
+
+WINDOW & FONT INITIALIZATION:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  On startup, MMTerm32 now:
+    1. Loads configuration (including font settings)
+    2. Sets console font to configured name/size
+    3. Sets screen buffer to 80 x 10,000
+    4. Sets window size to 80 x 25
+    5. Enables virtual terminal processing (ANSI)
+
+  This happens automatically before the title screen displays.
+
+WHY THESE FEATURES?
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  80x25 Window:
+    • BBS standard since the VT-100 era
+    • Ensures compatibility with all BBS systems
+    • Prevents display issues from wrong terminal size
+
+  10K Scrollback:
+    • Original MMTerm 2.6 had only 140 lines
+    • Modern systems have plenty of memory
+    • Essential for reviewing long MUD sessions
+    • Helpful for debugging connection issues
+
+  Configurable Font:
+    • Personal preference matters
+    • Different fonts for different uses
+    • Accessibility (larger fonts for visibility)
+    • Vintage look (Terminal font) vs modern (Consolas)
+
+TESTING v1.05:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  1. Run mmterm32.exe
+  2. Window should be 80x25 (classic terminal size)
+  3. Font should be Consolas 16pt
+  4. Connect to BBS
+  5. Play for a while, generate lots of text
+  6. Scroll up to review - should go back 10,000 lines
+  7. Edit .cfg file to change font
+  8. Restart - should use new font
+
+COMPATIBILITY:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  These features work with:
+    ✓ All Windows versions (Windows 10+)
+    ✓ All BBS systems
+    ✓ Both WSL and native Windows
+    ✓ All font families installed on system
+
+  Note: If specified font doesn't exist on system,
+  Windows will fall back to default console font.
+
+TECHNICAL DETAILS:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Constants (include/common.h):
+    CONSOLE_WIDTH = 80
+    CONSOLE_HEIGHT = 25
+    CONSOLE_BUFFER_HEIGHT = 10000
+    MAX_SCROLLBACK = 10000
+
+  Windows API Calls:
+    SetCurrentConsoleFontEx() - Set font
+    SetConsoleScreenBufferSize() - Set buffer size
+    SetConsoleWindowInfo() - Set window size
+
+  Configuration:
+    fontname - String (font face name)
+    fontsize - Integer (pixel height)
+
+FILES CHANGED:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  include/common.h:
+    • Added CONSOLE_WIDTH, CONSOLE_HEIGHT constants
+    • Changed MAX_SCROLLBACK from 140 to 10000
+    • Added fontName and fontSize to AppConfig
+
+  include/config.h:
+    • Added GetFontName/SetFontName methods
+    • Added GetFontSize/SetFontSize methods
+
+  src/config.cpp:
+    • Added font defaults in SetDefaults()
+    • Added font loading in Load()
+    • Added font saving in Save()
+
+  include/terminal.h:
+    • Added Initialize(fontName, fontSize) overload
+
+  src/terminal.cpp:
+    • Refactored Initialize() to accept font params
+    • Added SetCurrentConsoleFontEx() call
+    • Set screen buffer size to 80x10000
+    • Set window size to 80x25
+
+  src/main.cpp:
+    • Initialize terminal after loading config
+    • Pass font settings from config to terminal
+
+KNOWN LIMITATIONS:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  • Window size is fixed (not dynamically resizable)
+  • Font must be installed on system
+  • Scrollback is in-memory (not saved to disk)
+  • Only monospace fonts work well with BBS/ANSI
+
+FUTURE ENHANCEMENTS:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Potential future features:
+    • GUI options menu to change font
+    • Save scrollback to text file
+    • Font preview before applying
+    • Multiple window size presets (80x25, 80x43, etc.)
+
+BUILD INFO:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  File: mmterm32.exe
+  Size: ~2.5 MB
+  Version: Beta 1.05
+  Build Date: 2025-12-27
+  Compiler: MinGW-w64 GCC
+  Warnings: 0
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  v1.05 brings modern usability with classic terminal feel!
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

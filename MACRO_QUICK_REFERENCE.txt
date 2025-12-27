@@ -1,0 +1,188 @@
+╔══════════════════════════════════════════════════════════════╗
+║           MMTerm-Win32 Macro System - Quick Reference        ║
+╚══════════════════════════════════════════════════════════════╝
+
+WHAT ARE MACROS?
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Macros are shortcuts that send commands to the MUD server
+  when you press function keys (F1-F10).
+
+FUNCTION KEY MAPPING:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  F1  = Help (reserved - shows help screen)
+  F2  = Macro #1 (Line 2 of .mac file)
+  F3  = Macro #2 (Line 3 of .mac file)
+  F4  = Macro #3 (Line 4 of .mac file)
+  F5  = Macro #4 (Line 5 of .mac file)
+  F6  = Macro #5 (Line 6 of .mac file)
+  F7  = Macro #6 (Line 7 of .mac file)
+  F8  = Macro #7 (Line 8 of .mac file)
+  F9  = Macro #8 (Line 9 of .mac file)
+  F10 = Macro #9 (Line 10 of .mac file)
+
+HOW MACROS WORK:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  1. You press a function key (e.g., F2)
+  2. MMTerm reads the corresponding line from YOURDB.mac
+  3. Sends that text + Enter to the MUD server
+  4. Server executes the command
+
+CREATING MACROS:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  1. Create a file named YOURDB.mac (e.g., MAJORMUD.mac)
+  2. Put one command per line
+  3. Save in the same folder as mmterm32.exe
+  4. Run MMTerm - macros load automatically
+
+EXAMPLE MACRO FILE (MAJORMUD.mac):
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  (help - F1 reserved)
+  rest
+  search
+  stats
+  look
+  north
+  south
+  east
+  west
+  get all
+  drop all
+
+COMMON MACRO COMMANDS:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Navigation:
+    north, south, east, west
+    up, down
+    northeast, northwest, southeast, southwest
+
+  Combat:
+    attack
+    a goblin
+    cast fireball
+    flee
+    hide
+
+  Character:
+    rest
+    sleep
+    look
+    stats
+    inventory (or i)
+    equipment (or eq)
+
+  MajorMUD Specific:
+    search
+    gang
+    spells
+    practice
+    train
+    deposit 1000
+    withdraw 500
+
+  Inventory:
+    get all
+    drop all
+    get sword
+    wear armor
+    wield sword
+
+SPECIAL FEATURES:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ✓ Multi-word commands supported:
+      cast heal me
+      get all from corpse
+      say Hello everyone!
+
+  ✓ Automatic Enter/Return:
+      MMTerm adds \r automatically - don't include it
+
+  ✓ Any valid MUD command:
+      Macros can contain ANY command your MUD accepts
+
+  ⚠ Variable substitution available but not yet active:
+      %PLAYER%, %TARGET%, %HP% (framework ready)
+
+MACRO RECOMMENDATIONS:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  F2  = rest         (most used - easy to reach)
+  F3  = search       (very common in MajorMUD)
+  F4  = look         (constantly checking room)
+  F5  = stats        (checking your status)
+  F6  = north        (primary movement)
+  F7  = south        (primary movement)
+  F8  = attack       (combat)
+  F9  = get all      (looting)
+  F10 = drop all     (inventory management)
+
+FILE LOCATION:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Put YOURDB.mac in the same directory as mmterm32.exe
+
+  Example:
+    C:\MMTerm\
+      mmterm32.exe
+      MAJORMUD.mac   ← Your macro file
+      MAJORMUD.cfg   ← Your config file
+
+TESTING YOUR MACROS:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  1. Create TEST.mac with simple commands:
+       (help)
+       say Testing F2
+       say Testing F3
+
+  2. Run: mmterm32.exe TEST
+
+  3. Connect to MUD
+
+  4. Press F2, F3 - you should see the messages
+
+TROUBLESHOOTING:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  ❌ Macro doesn't work:
+     → Check YOURDB.mac exists
+     → Verify line numbers (Line 2 = F2, Line 3 = F3)
+     → Make sure you're connected to the server
+
+  ❌ Wrong command sent:
+     → Count lines carefully - Line 1 = F1 (help)
+     → Check for typos in the .mac file
+
+  ❌ File not loading:
+     → Filename must match: DATABASE.mac
+     → Put file in same folder as mmterm32.exe
+
+CURRENT LIMITATIONS:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • Only F1-F10 currently implemented
+  • Shift/Ctrl/Alt modifiers not yet active
+  • No in-game macro editor yet
+  • Variables not yet populated
+
+FUTURE ENHANCEMENTS:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • Shift+F1-F10 (10 more macros)
+  • Ctrl+F1-F10 (10 more macros)
+  • Alt+F1-F8 (8 more macros)
+  • In-game macro editor
+  • Variable substitution (%PLAYER%, etc.)
+
+EXAMPLE SCENARIOS:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Exploring Dungeons:
+    F2=rest, F3=search, F4=look
+    F6=north, F7=south, F8=east, F9=west
+
+  Combat Character:
+    F2=rest, F3=attack, F4=flee
+    F5=cast heal me, F6=hide, F7=sneak
+
+  Treasure Hunter:
+    F2=search, F3=get all, F4=drop all
+    F5=look, F6=examine, F7=unlock door
+
+See docs/MACRO_GUIDE.md for complete documentation!

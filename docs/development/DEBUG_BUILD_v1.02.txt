@@ -1,0 +1,160 @@
+╔══════════════════════════════════════════════════════════════╗
+║      MMTerm32 Beta v1.02 - DEBUG BUILD                       ║
+║      Build Date: 2025-12-27                                  ║
+╚══════════════════════════════════════════════════════════════╝
+
+PURPOSE:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  This version adds comprehensive debug logging to diagnose
+  why ANSI detection is still failing with BBS systems.
+
+  You reported seeing "AUTO-SENSING" in color ANSI, then the
+  BBS switches to ASCII mode. This suggests the telnet
+  negotiation is partially working but something goes wrong.
+
+WHAT'S NEW IN v1.02:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ✓ Complete telnet negotiation logging
+  ✓ Logs all WILL/WONT/DO/DONT commands received
+  ✓ Logs all responses sent
+  ✓ Logs subnegotiation sequences (TTYPE)
+  ✓ Logs terminal type responses ("ANSI")
+  ✓ UTF-8 console encoding for proper character display
+
+DEBUG LOG FILE:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Location: mmterm_telnet_debug.log
+  Created: In the same directory as mmterm32.exe
+  Format: Plain text, one line per event
+
+WHAT THE LOG CAPTURES:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  [CONNECT] Connection events
+  [RECV]    Commands received from server
+  [SEND]    Responses sent to server
+  [SUBNEG]  Subnegotiation sequences
+  [INFO]    General information
+  [ERROR]   Error conditions
+
+EXAMPLE LOG OUTPUT:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ======================================
+  NEW CONNECTION: playpenbbs.com:23
+  ======================================
+  [CONNECT] Connection established successfully
+  [INFO] Waiting for server to initiate telnet negotiations (passive mode)
+  [RECV] WILL 1 (ECHO)
+  [SEND] DO 1 (ECHO) - Accepting server option
+  [RECV] WILL 3 (SGA)
+  [SEND] DO 3 (SGA) - Accepting server option
+  [RECV] DO 24 (TTYPE)
+  [SEND] WILL 24 (TTYPE) - We support terminal type
+  [SUBNEG] TTYPE SEND received - server asking for terminal type
+  [SEND] SB TTYPE IS "ANSI" SE (13 bytes)
+
+HOW TO TEST:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  1. Delete any old mmterm_telnet_debug.log file
+
+  2. Run mmterm32.exe
+
+  3. Connect to playpenbbs.com or playmajormud.com
+
+  4. Watch for the "AUTO-SENSING" message and the switch to ASCII
+
+  5. Exit MMTerm32
+
+  6. Open mmterm_telnet_debug.log
+
+  7. Send me the entire log file contents
+
+WHAT I'M LOOKING FOR:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  The log will show the exact telnet conversation between
+  MMTerm32 and the BBS server. This will reveal:
+
+  • What options the server is requesting
+  • How we're responding
+  • If there's an unexpected option we're declining
+  • If the subnegotiation is being sent correctly
+  • Timing of when responses are sent
+
+POSSIBLE CAUSES:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Based on your report of seeing "AUTO-SENSING" in ANSI colors
+  before switching to ASCII, possible issues are:
+
+  1. We're declining an option the BBS expects us to accept
+  2. We're accepting an option we shouldn't (besides ECHO)
+  3. Terminal type response isn't formatted correctly
+  4. Server sends multiple TTYPE requests and we fail one
+  5. Server tests ANSI with a probe sequence we don't handle
+  6. Timing issue - we respond too slowly
+
+CHARACTER DISPLAY FIX:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  v1.02 also fixes the "funny characters" in the header by
+  setting the console to UTF-8 mode. The box-drawing characters
+  should now display correctly.
+
+NEXT STEPS:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  1. Test v1.02 and send me the debug log
+
+  2. I'll analyze the telnet conversation
+
+  3. Identify what's causing the ANSI detection to fail
+
+  4. Fix the issue in v1.03
+
+  5. Hopefully this will be the final fix!
+
+TECHNICAL DETAILS:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Logging is implemented in src/telnet.cpp using a simple
+  file-based logger:
+
+  • Opens mmterm_telnet_debug.log on first write
+  • Appends log messages with flush after each write
+  • No performance impact (logging is lightweight)
+  • Safe for production use if needed
+
+  Changes from v1.01:
+  • Added LogTelnet() function with ofstream
+  • Logs all telnet negotiations with option names
+  • Logs all subnegotiation sequences
+  • Logs connection events
+  • Added UTF-8 console encoding in Terminal::Initialize()
+
+LOGGING OVERHEAD:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Minimal - only writes during telnet negotiation
+  (first few seconds of connection)
+
+  No impact on gameplay or interactive use
+
+BUILD INFO:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  File: mmterm32.exe
+  Size: ~2.5 MB
+  Version: Beta 1.02 (Debug Build)
+  Build Date: 2025-12-27
+  Compiler: MinGW-w64 GCC
+  Warnings: 0
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  With this debug log, we'll finally see what's happening!
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

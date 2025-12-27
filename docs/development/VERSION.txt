@@ -1,0 +1,82 @@
+╔══════════════════════════════════════════════════════════════╗
+║                    MMTERM32 BETA                             ║
+╚══════════════════════════════════════════════════════════════╝
+
+Version:        Beta (December 2025)
+Platform:       Windows 32-bit (64-bit executable)
+Executable:     mmterm32.exe (2.5 MB)
+Compiler:       MinGW-w64 GCC 13
+
+CREATED BY:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Mark Laudenbach
+  December 2025
+
+BASED ON:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  MMTerm 2.6 by Will Boyett (1995)
+  Original QuickBASIC DOS terminal for MajorMUD
+
+FEATURES:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  ✓ Telnet protocol support (RFC 854)
+  ✓ ANSI terminal emulation with color
+  ✓ Terminal type negotiation (RFC 1091)
+  ✓ MajorMUD automation (attack/cast/heal/sneak)
+  ✓ Macro system (F1-F10)
+  ✓ Session recording and playback
+  ✓ Configuration management
+  ✓ Monster tracking
+  ✓ Scrollback buffer
+
+IMPROVEMENTS OVER ORIGINAL:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • Telnet/TCP instead of serial ports
+  • Modern Windows Console API
+  • Proper ANSI terminal type negotiation
+  • C++ rewrite (from QuickBASIC)
+  • Fully static binary (no DLL dependencies)
+  • Modern build system (Make/CMake)
+
+BETA STATUS:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  This is a beta release. Core functionality is complete and
+  tested, but may contain bugs. Please report issues to the
+  developer.
+
+  Known Limitations:
+    - Only F1-F10 macros currently active
+    - No in-game macro editor yet
+    - Single connection (no tabs)
+    - Windows-only (no Linux port)
+
+BUILD INFO:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Build Date:     2025-12-27
+  Compiler:       MinGW-w64 GCC 13-win32
+  Optimization:   -O2
+  Warnings:       Zero
+  Target:         Windows 7+ (x86-64)
+
+CHANGELOG:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Beta (2025-12-27):
+    ✓ Complete rewrite from QuickBASIC to C++
+    ✓ Added telnet protocol support
+    ✓ Added ANSI terminal type negotiation
+    ✓ Ported all MajorMUD automation features
+    ✓ Windows Console API for terminal emulation
+    ✓ Modern build system
+    ✓ Comprehensive documentation
+
+CREDITS:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Original MMTerm:      Will Boyett (1995)
+  Modernization:        Mark Laudenbach (2025)
+  Build Tools:          MinGW-w64 Project
+  Original Concept:     MajorMUD Community
+
+LICENSE:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  See LICENSE file for details
+  Based on original MMTerm 2.6 donation to community

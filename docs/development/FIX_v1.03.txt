@@ -1,0 +1,234 @@
+╔══════════════════════════════════════════════════════════════╗
+║      MMTerm32 Beta v1.03 - CRITICAL FIXES                    ║
+║      Build Date: 2025-12-27                                  ║
+╚══════════════════════════════════════════════════════════════╝
+
+WHAT THE DEBUG LOG REVEALED:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+From mmterm_telnet_debug.log, I discovered TWO critical problems:
+
+  1. ❌ BBS NEVER asked for terminal type (no DO TTYPE)
+     Without this, BBS has NO WAY to know we support ANSI!
+
+  2. ❌ We rejected BINARY mode (option 0)
+     BBS sent WILL BINARY and DO BINARY, we said NO
+
+THE ROOT CAUSE:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Version 1.00-1.02 made the client TOO PASSIVE!
+
+  We waited for the BBS to request terminal type (DO TTYPE)
+  but the BBS NEVER sent it!
+
+  Some BBS systems (especially older Major BBS/Worldgroup)
+  expect the CLIENT to announce "I support terminal type"
+  BEFORE the server asks for it.
+
+  Think of it like this:
+    ❌ v1.00-1.02: Client waits silently, BBS assumes ASCII
+    ✅ v1.03:       Client says "I can do ANSI!", BBS asks "prove it"
+
+FIXES IN v1.03:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  FIX #1: Proactive TTYPE Announcement
+  ────────────────────────────────────
+    On connection, immediately send:
+      WILL TERMINAL-TYPE
+
+    This tells the BBS: "Hey, I support terminal types!"
+    Then BBS can ask: "What type?" (subnegotiation)
+    We respond: "ANSI"
+    BBS enables: ANSI mode! ✅
+
+  FIX #2: Accept BINARY Mode
+  ──────────────────────────
+    When BBS sends: WILL BINARY or DO BINARY
+    We now respond: DO BINARY or WILL BINARY
+
+    This allows 8-bit clean transmission (needed for
+    some extended ASCII characters and box-drawing)
+
+  FIX #3: Restore Character Rendering
+  ────────────────────────────────────
+    Removed UTF-8 console mode (broke BBS output)
+    BBS systems use CP437/Windows-1252, not UTF-8
+    Characters should now render correctly again
+
+NEW TELNET NEGOTIATION FLOW (v1.03):
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  1. Client connects to BBS
+
+  2. Client → Server: WILL TERMINAL-TYPE
+     (Proactive announcement)
+
+  3. Server → Client: WILL SGA, WILL ECHO, WILL BINARY
+     Client → Server: DO SGA, DO ECHO, DO BINARY
+     (Accept server options)
+
+  4. Server → Client: DO BINARY
+     Client → Server: WILL BINARY
+     (Accept binary mode)
+
+  5. Server → Client: DO TERMINAL-TYPE
+     Client → Server: WILL TERMINAL-TYPE
+     (Confirm we support it)
+
+  6. Server → Client: SB TTYPE SEND SE
+     Client → Server: SB TTYPE IS "ANSI" SE
+     (Tell server we're ANSI terminal)
+
+  7. Server enables ANSI mode! ✅
+
+WHY v1.02 FAILED:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  The log showed the BBS negotiation stopped at step 3!
+  Server sent WILL options, we accepted them.
+  But server NEVER sent DO TERMINAL-TYPE.
+
+  Without our proactive WILL TTYPE announcement, the
+  BBS had no reason to ask about our terminal type.
+
+  Result: BBS assumed we were a dumb ASCII terminal.
+
+EXPECTED LOG OUTPUT (v1.03):
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ======================================
+  NEW CONNECTION: playpenbbs.com:23
+  ======================================
+  [CONNECT] Connection established successfully
+  [SEND] WILL 24 (TTYPE) - Proactively announcing terminal type support
+  [INFO] Sent initial TTYPE announcement, waiting for server response
+  [RECV] WILL 3 (SGA)
+  [SEND] DO 3 (SGA) - Accepting server option
+  [RECV] WILL 1 (ECHO)
+  [SEND] DO 1 (ECHO) - Accepting server option
+  [RECV] WILL 0 (BINARY)
+  [SEND] DO 0 (BINARY) - Accepting server option
+  [RECV] DO 0 (BINARY)
+  [SEND] WILL 0 (BINARY) - We support binary mode
+  [RECV] DO 24 (TTYPE)
+  [SEND] WILL 24 (TTYPE) - We support terminal type
+  [SUBNEG] TTYPE SEND received - server asking for terminal type
+  [SEND] SB TTYPE IS "ANSI" SE (13 bytes)
+
+  ⬆ THIS is what we should see now!
+
+KEY DIFFERENCES FROM v1.02:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  v1.02 Log:
+    [INFO] Waiting for server to initiate... (passive mode)
+    [RECV] WILL 3 (SGA)
+    [RECV] WILL 1 (ECHO)
+    [RECV] WILL 0 (UNKNOWN) ❌ Rejected!
+    [RECV] DO 0 (UNKNOWN) ❌ Rejected!
+    ⛔ No DO TTYPE ever received!
+
+  v1.03 Log (expected):
+    [SEND] WILL 24 (TTYPE) ✅ Proactive!
+    [RECV] WILL 0 (BINARY) ✅ Accepted!
+    [RECV] DO 0 (BINARY) ✅ Accepted!
+    [RECV] DO 24 (TTYPE) ✅ Server now asks!
+    [SUBNEG] TTYPE SEND received ✅
+    [SEND] SB TTYPE IS "ANSI" SE ✅
+
+FILES CHANGED:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  include/common.h:
+    • Added TELOPT_BINARY definition
+    • Version bumped to 1.03
+
+  src/telnet.cpp:
+    • Connect() - Send proactive WILL TTYPE
+    • HandleTelnetNegotiation() - Accept BINARY option
+    • Added BINARY to option name logging
+
+  src/terminal.cpp:
+    • Removed UTF-8 console mode (restored default codepage)
+
+TESTING v1.03:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  1. Delete old mmterm_telnet_debug.log
+
+  2. Run mmterm32.exe v1.03
+
+  3. Connect to playpenbbs.com or playmajormud.com
+
+  4. You should now see:
+     ✅ ANSI colors from the login screen
+     ✅ Box-drawing characters rendered correctly
+     ✅ No "AUTO-SENSING" then switching to ASCII
+     ✅ Formatted menus and colored text
+
+  5. Check the log to confirm TTYPE negotiation occurred
+
+COMPATIBILITY:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  This hybrid approach (proactive TTYPE, passive others)
+  should work with:
+
+    ✓ Major BBS / Worldgroup (expects proactive TTYPE)
+    ✓ Synchronet (handles both passive and proactive)
+    ✓ Mystic BBS (modern negotiation)
+    ✓ Renegade (modern negotiation)
+    ✓ Any RFC-compliant telnet BBS
+
+WHY THIS SHOULD WORK:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  By sending WILL TTYPE on connect:
+    • BBS knows we support terminal type negotiation
+    • BBS can then ask "what type?" via subnegotiation
+    • We respond "ANSI"
+    • BBS enables ANSI mode
+
+  Without our announcement:
+    • BBS doesn't know we support TTYPE
+    • BBS never asks
+    • BBS defaults to ASCII (safest assumption)
+
+  It's like entering a restaurant and saying "I speak English"
+  vs waiting for the waiter to guess your language!
+
+BUILD INFO:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  File: mmterm32.exe
+  Size: ~2.5 MB
+  Version: Beta 1.03 (Debug Build)
+  Build Date: 2025-12-27
+  Compiler: MinGW-w64 GCC
+  Warnings: 0
+
+LESSONS LEARNED:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  1. Some BBS systems expect proactive client announcements
+  2. Pure passive negotiation doesn't work with all BBS software
+  3. BINARY mode is important for 8-bit character support
+  4. Debug logging was ESSENTIAL to finding this issue!
+
+FINAL NOTES:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  The v1.02 debug log was invaluable - it showed exactly
+  what was happening (or NOT happening) during negotiation.
+
+  Without seeing that the BBS never sent DO TTYPE, I would
+  never have known the client needed to be proactive about
+  announcing terminal type support.
+
+  Thank you for the detailed testing and log file!
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  v1.03 should FINALLY fix ANSI detection! 🎉
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

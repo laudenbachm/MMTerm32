@@ -1,0 +1,247 @@
+╔══════════════════════════════════════════════════════════════╗
+║              MMTERM32 BETA - RELEASE NOTES                   ║
+║              Created by Mark Laudenbach                      ║
+║              December 2025                                   ║
+╚══════════════════════════════════════════════════════════════╝
+
+WHAT IS MMTERM32?
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  A modern Windows terminal specifically designed for playing
+  MajorMUD, the classic BBS door game. Complete rewrite of the
+  1995 DOS-based MMTerm by Will Boyett, now with telnet support
+  and ANSI terminal capabilities.
+
+WHAT'S NEW IN THIS VERSION?
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  ✅ TELNET SUPPORT
+     - Connect via TCP/IP instead of serial ports
+     - Works with modern MUD/BBS servers
+     - Standard telnet protocol (RFC 854)
+
+  ✅ ANSI TERMINAL TYPE NEGOTIATION (NEW!)
+     - Properly identifies as ANSI terminal to servers
+     - Fixes BBS ANSI detection failures
+     - Full color and formatting support
+     - RFC 1091 compliant
+
+  ✅ MAJORMUD AUTOMATION (ALL FEATURES PRESERVED)
+     - Auto-attack monsters
+     - Auto-cast spells
+     - Auto-heal when HP low
+     - Auto-sneak when lost
+     - Monster tracking
+     - Pattern-based triggers
+
+  ✅ MACRO SYSTEM
+     - F1-F10 programmable keys
+     - Simple text-based configuration
+     - Any MUD command supported
+
+  ✅ SESSION RECORDING
+     - Record gameplay sessions
+     - Playback feature
+     - Simple text format
+
+  ✅ MODERN WINDOWS SUPPORT
+     - Windows Console API
+     - Full ANSI escape sequence support
+     - 16-color palette
+     - Cursor control
+
+INSTALLATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  No installation required!
+
+  1. Copy mmterm32.exe to any folder
+  2. Run: mmterm32.exe YOURDB
+  3. Enter hostname and port when prompted
+  4. Start playing!
+
+  The program creates config files automatically.
+
+SYSTEM REQUIREMENTS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • Windows 7 or later (64-bit)
+  • No DLL dependencies (fully static)
+  • ~3 MB disk space
+  • Network connection for telnet
+
+QUICK START
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  First time:
+    mmterm32.exe MAJORMUD
+    Enter: yourmud.com
+    Enter: 23
+
+  Subsequent runs:
+    mmterm32.exe MAJORMUD
+    (connects automatically)
+
+KEYBOARD CONTROLS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  F1  = Help
+  F2-F10 = Macros 1-9
+  F11 = Options/Automation menu
+  F12 = Toggle recording
+  ESC = Exit
+
+ANSI FIX (IMPORTANT!)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  This version includes a critical fix for ANSI terminal type
+  negotiation. Previous versions would fail BBS ANSI checks and
+  default to ASCII mode.
+
+  Now when connecting:
+    ✓ MMTerm32 announces ANSI support
+    ✓ Server detects terminal type correctly
+    ✓ Colors and formatting work properly
+    ✓ No "ASCII mode" downgrades
+
+  See ANSI_FIX.md for technical details.
+
+AUTOMATION FEATURES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Access via F11 menu:
+
+  Auto-Attack:
+    Automatically attack monsters in room
+    Configure attack command
+
+  Auto-Cast:
+    Cast spells on monsters
+    Set spell name
+
+  Auto-Heal:
+    Heal when HP drops below threshold
+    Configure heal spell/potion
+    Set HP threshold
+
+  Auto-Sneak:
+    Re-enable sneaking when lost
+
+  Monster Tracking:
+    Target specific monster types
+    Add monsters to tracking list
+
+MACRO SETUP
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Create YOURDB.mac file (one command per line):
+
+  (help)
+  rest
+  search
+  stats
+  look
+  north
+  south
+  east
+  west
+  get all
+
+  Then press F2-F10 to execute these commands!
+
+  See MACRO_QUICK_REFERENCE.txt for complete guide.
+
+CONFIGURATION FILES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Created automatically in program directory:
+
+  YOURDB.cfg - Connection settings
+  YOURDB.mac - Macro definitions
+  YOURDB_session.log - Recordings (if F12 used)
+
+KNOWN LIMITATIONS (BETA)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • Only F1-F10 macros active (38 slots available in code)
+  • No in-game macro editor yet
+  • Single connection (no tabs)
+  • Windows-only (no Linux version)
+  • No SSH/TLS encryption (plain telnet)
+
+PLANNED FEATURES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  □ Shift/Ctrl/Alt+F1-F10 macro support
+  □ In-game macro editor
+  □ Multi-tab connections
+  □ SSH/TLS encrypted connections
+  □ Scripting language (Lua)
+  □ Trigger system
+  □ Status bar
+
+TROUBLESHOOTING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Connection fails:
+    → Check hostname in YOURDB.cfg
+    → Verify port is correct (usually 23)
+    → Check firewall settings
+
+  No colors:
+    → This version includes ANSI fix
+    → Server should auto-detect ANSI
+    → Check server supports ANSI
+
+  Macros don't work:
+    → Create YOURDB.mac file
+    → One command per line
+    → Must be connected to server
+
+TECHNICAL DETAILS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Language:       C++11
+  Compiler:       MinGW-w64 GCC 13
+  Platform:       Windows PE32+ (x86-64)
+  Size:           2.5 MB (statically linked)
+  Dependencies:   None (fully self-contained)
+
+  Protocol Support:
+    - Telnet (RFC 854)
+    - Terminal Type Option (RFC 1091)
+    - ANSI Escape Sequences
+    - Winsock2 TCP/IP
+
+DOCUMENTATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  README.md - Overview and features
+  BUILD_INSTRUCTIONS.md - How to compile
+  docs/GETTING_STARTED.md - User guide
+  docs/TECHNICAL.md - Architecture
+  docs/MACRO_GUIDE.md - Complete macro reference
+  MACRO_QUICK_REFERENCE.txt - Quick reference
+  ANSI_FIX.md - ANSI fix details
+  VERSION.txt - Version information
+
+FEEDBACK & SUPPORT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  For issues, suggestions, or contributions:
+  https://github.com/TheMajorBBS/MMTerm
+
+  Report bugs with:
+    - Version (MMTerm32 Beta)
+    - Windows version
+    - Server you're connecting to
+    - Steps to reproduce
+
+CREDITS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Original MMTerm 2.6:
+    Will Boyett (1995)
+    QuickBASIC DOS version
+
+  MMTerm32 Beta Modernization:
+    Mark Laudenbach (2025)
+    C++ Windows rewrite with telnet
+
+  Special Thanks:
+    - MajorMUD community
+    - MinGW-w64 project
+    - Original BBS community
+
+LICENSE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  See LICENSE file
+  Based on community donation of original MMTerm
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Thank you for using MMTerm32!
+  Enjoy your MajorMUD adventures!
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

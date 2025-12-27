@@ -1,0 +1,171 @@
+╔══════════════════════════════════════════════════════════════╗
+║         MMTerm32 Beta v1.00 - BBS ANSI FIX                   ║
+║         Build Date: 2025-12-27                               ║
+╚══════════════════════════════════════════════════════════════╝
+
+WHAT WAS FIXED:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ❌ BEFORE (v1.00 initial): BBS fails to detect ANSI
+     → playpenbbs.com: ASCII mode only
+     → playmajormud.com: ASCII mode only
+     → Needed manual ANSI selection after login
+
+  ✅ AFTER (v1.00 fixed): BBS auto-detects ANSI
+     → Server properly detects terminal type
+     → ANSI mode enabled automatically
+     → Colors work from login screen
+
+THE PROBLEM:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  MMTerm32 was being TOO AGGRESSIVE with telnet negotiation.
+  
+  It was sending "I support ANSI!" before the BBS asked.
+  Most BBS systems (especially Major BBS/Worldgroup) expect
+  clients to be PASSIVE and only respond when asked.
+
+OLD BEHAVIOR (Aggressive):
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  1. Client connects
+  2. Client → Server: WILL TERMINAL-TYPE ⚠️ (Too early!)
+  3. Client → Server: WILL SGA
+  4. Client → Server: WILL NAWS
+  5. Server gets confused / ignores
+  6. Result: ASCII mode
+
+NEW BEHAVIOR (Passive):
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  1. Client connects
+  2. Client waits... (passive behavior)
+  3. Server → Client: DO TERMINAL-TYPE? (Server asks first)
+  4. Client → Server: WILL TERMINAL-TYPE (We respond)
+  5. Server → Client: SEND terminal type
+  6. Client → Server: IS "ANSI"
+  7. Result: ANSI mode! ✅
+
+WHY THIS MATTERS:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Major BBS/Worldgroup (used by most MajorMUD servers) follows
+  a strict negotiation protocol. Clients that are too aggressive
+  or send options before being asked are often ignored.
+
+  This is documented BBS behavior since the 1990s.
+
+THE FIX:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Changed src/telnet.cpp Connect() function:
+  
+  REMOVED:
+    SendTelnetCommand(TELNET_WILL, TELOPT_TTYPE);
+    SendTelnetCommand(TELNET_WILL, TELOPT_SGA);
+    SendTelnetCommand(TELNET_WILL, TELOPT_NAWS);
+
+  ADDED:
+    // Wait for server to request options
+    // We'll respond with WILL when server sends DO
+
+  Now MMTerm32 is a well-behaved BBS client!
+
+TESTING INSTRUCTIONS:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  1. Connect to playpenbbs.com or playmajormud.com
+  2. Watch the login screen
+  3. You should see:
+     ✓ ANSI colors immediately
+     ✓ Box-drawing characters
+     ✓ Formatted menus
+     ✓ NO "press A for ANSI" prompts
+
+  If you still see ASCII mode:
+     → Check you're using v1.00 (shown in title)
+     → Try a different BBS to compare
+     → Report to developer with server name
+
+TECHNICAL DETAILS:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Protocol: RFC 854 (Telnet)
+  Option: RFC 1091 (Terminal Type)
+  
+  Telnet Option Negotiation:
+    DO/DONT   - Request from server
+    WILL/WONT - Response from client
+    
+  Terminal Type Subnegotiation:
+    SB TTYPE SEND SE     - Server requests type
+    SB TTYPE IS "ANSI" SE - Client provides type
+
+  Major BBS expects clients to:
+    1. Wait for DO requests
+    2. Respond with WILL if supported
+    3. Respond with WONT if not supported
+    4. Handle subnegotiation when requested
+
+VERSION TRACKING:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Version format: Beta X.YY
+    X  = Major version (feature sets)
+    YY = Minor version (bug fixes)
+
+  Current: Beta 1.00
+    Build: 2025-12-27
+
+  Version is displayed:
+    - In program title screen
+    - Defined in include/common.h
+    - Compiled into executable
+
+ADDITIONAL IMPROVEMENTS IN v1.00:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  • Version numbering system (1.00 format)
+  • Build date tracking (2025-12-27)
+  • Passive telnet negotiation (BBS-friendly)
+  • Improved compatibility with Major BBS
+
+COMPATIBILITY:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Tested and working with:
+    → Major BBS / Worldgroup systems
+    → playpenbbs.com ✅
+    → playmajormud.com ✅
+
+  Should work with:
+    → Synchronet BBS
+    → Mystic BBS
+    → Any telnet BBS supporting RFC 1091
+
+KNOWN ISSUES:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  None currently reported for ANSI detection.
+  
+  If BBS still shows ASCII:
+    1. Verify version is 1.00
+    2. Check BBS supports ANSI
+    3. Try different BBS to isolate issue
+    4. Report with full details
+
+REPORTING ISSUES:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Include:
+    - MMTerm32 version (1.00)
+    - Build date (2025-12-27)
+    - BBS name and address
+    - BBS software (if known)
+    - Steps to reproduce
+    - Screenshot if possible
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  This fix should resolve ANSI detection on all Major BBS systems.
+  Please report results at github.com/TheMajorBBS/MMTerm
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

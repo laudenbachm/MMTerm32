@@ -1,0 +1,175 @@
+╔══════════════════════════════════════════════════════════════╗
+║      MMTerm32 Beta v1.01 - CRITICAL ECHO FIX                 ║
+║      Build Date: 2025-12-27                                  ║
+╚══════════════════════════════════════════════════════════════╝
+
+CRITICAL BUG FOUND AND FIXED:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Version 1.00 still failed ANSI detection on:
+    ❌ playpenbbs.com
+    ❌ playmajormud.com
+
+  ROOT CAUSE: Incorrect ECHO negotiation!
+
+THE ECHO PROBLEM:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  When a BBS server sends: DO ECHO
+
+  This means: "Client, will YOU echo characters?"
+
+  ❌ v1.00 Response: WILL ECHO (Wrong!)
+     This means: "Yes, I (client) will echo"
+     Result: Confused negotiation, ASCII mode
+
+  ✅ v1.01 Response: WONT ECHO (Correct!)
+     This means: "No, YOU (server) should echo"
+     Result: Proper negotiation, ANSI mode
+
+WHY THIS MATTERS:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  In telnet protocol, ECHO determines WHO echoes typed characters:
+
+  Correct behavior for a CLIENT:
+    Server sends: WILL ECHO → Client responds: DO ECHO
+      (Server will echo, client accepts)
+
+    Server sends: DO ECHO → Client responds: WONT ECHO
+      (Server asking if client will echo, client refuses)
+
+  v1.00 had this backwards for DO ECHO!
+
+THE FIX IN v1.01:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Changed HandleTelnetNegotiation() in src/telnet.cpp:
+
+  BEFORE (v1.00 - WRONG):
+    case TELNET_DO:
+        if (option == TELOPT_ECHO || option == TELOPT_SGA || ...) {
+            SendTelnetCommand(TELNET_WILL, option);  // ❌ Wrong!
+        }
+
+  AFTER (v1.01 - CORRECT):
+    case TELNET_DO:
+        if (option == TELOPT_TTYPE) {
+            SendTelnetCommand(TELNET_WILL, option);  // ✅ Yes to TTYPE
+        } else if (option == TELOPT_ECHO) {
+            SendTelnetCommand(TELNET_WONT, option);  // ✅ No to ECHO
+        } else if (option == TELOPT_SGA) {
+            SendTelnetCommand(TELNET_WILL, option);  // ✅ Yes to SGA
+        }
+
+PROPER TELNET NEGOTIATION (v1.01):
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Client connects to BBS:
+
+  1. Server → Client: WILL ECHO
+     Client → Server: DO ECHO ✓
+     (Server will echo, we accept)
+
+  2. Server → Client: DO ECHO
+     Client → Server: WONT ECHO ✓
+     (Server asks if we'll echo, we refuse)
+
+  3. Server → Client: DO TERMINAL-TYPE
+     Client → Server: WILL TERMINAL-TYPE ✓
+     (We support terminal type)
+
+  4. Server → Client: SB TTYPE SEND SE
+     Client → Server: SB TTYPE IS "ANSI" SE ✓
+     (We're an ANSI terminal)
+
+  5. Server enables ANSI mode! ✅
+
+CHANGES FROM v1.00 TO v1.01:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ✓ Fixed ECHO negotiation (WONT instead of WILL)
+  ✓ Separated option handling for clarity
+  ✓ Added comments explaining each option
+  ✓ Version bumped to 1.01
+
+TESTING v1.01:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  1. Verify version shows "v1.01" in title
+  2. Connect to playpenbbs.com or playmajormud.com
+  3. You should now see:
+     ✅ ANSI colors from login
+     ✅ Box-drawing characters
+     ✅ Formatted menus
+     ✅ NO ASCII mode warnings
+
+WHY v1.00 FAILED:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  The v1.00 fix removed proactive WILL commands (good!)
+  BUT it still had wrong ECHO responses (bad!)
+
+  When BBS asked: "Will you echo?"
+  v1.00 said: "Yes!" (wrong)
+  BBS thought: "This client is confused"
+  BBS defaulted to: ASCII mode
+
+  v1.01 says: "No, YOU echo!" (correct)
+  BBS thinks: "This client is normal"
+  BBS enables: ANSI mode ✅
+
+TELNET ECHO REFERENCE:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  RFC 857 - Telnet Echo Option
+
+  WILL ECHO - Sender will echo data
+  WONT ECHO - Sender won't echo data
+  DO ECHO   - Request sender to echo
+  DONT ECHO - Request sender not to echo
+
+  For a client terminal:
+    We WANT the server to echo (WILL ECHO from server)
+    We DON'T want to echo ourselves (WONT ECHO when asked)
+
+COMPATIBILITY:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  This fix should work with ALL telnet BBS systems:
+    • Major BBS / Worldgroup
+    • Synchronet
+    • Mystic BBS
+    • Renegade
+    • Any RFC-compliant telnet BBS
+
+BUILD INFO v1.01:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  File: mmterm32.exe
+  Size: 2.5 MB
+  Version: Beta 1.01
+  Build Date: 2025-12-27
+  Compiler: MinGW-w64 GCC 13
+  Warnings: 0
+
+APOLOGY:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Sorry for the v1.00 issue! The ECHO handling was a subtle
+  but critical bug. v1.01 should work correctly now.
+
+  The telnet protocol is tricky - WILL/WONT/DO/DONT can be
+  confusing, especially for ECHO negotiation.
+
+NEXT STEPS:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  1. Test v1.01 with playpenbbs.com
+  2. Test v1.01 with playmajormud.com
+  3. Report if ANSI now works correctly
+  4. If still ASCII mode, I'll add debug logging
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  The ECHO bug was the culprit. v1.01 should fix it!
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

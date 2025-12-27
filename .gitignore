@@ -1,0 +1,37 @@
+# Build artifacts
+build/
+*.o
+*.obj
+*.exe
+*.dll
+*.lib
+*.a
+
+# Debug logs
+*.log
+mmterm_telnet_debug.log
+
+# Configuration and data files (user-specific)
+*.cfg
+*.mac
+*.rec
+
+# IDE files
+.vs/
+.vscode/
+*.suo
+*.user
+*.sln
+*.vcxproj
+*.vcxproj.filters
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
+*~
